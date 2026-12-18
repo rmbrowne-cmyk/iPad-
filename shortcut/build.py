@@ -52,11 +52,11 @@ def fetch(name, url_value, check_cursor=True):
 
 def collect_ids(response, text_name):
     """text_name = '|' + one id per line, from response.results."""
-    sv(text_name, text("|"), "Text")
+    sv(text_name, text("|\n"), "Text")
     r = getkey(var(response), "results"); a.append(r)
     g = b.Repeat(out(r, "Dictionary Value"))
     k = getkey(var("Repeat Item"), "id"); a.append(k)
-    sv(text_name, text(var(text_name), "\n", out(k, "Dictionary Value")), "Text")
+    sv(text_name, text(var(text_name), out(k, "Dictionary Value"), "\n"), "Text")
     b.EndRepeat(g)
 
 
@@ -96,16 +96,19 @@ sv("Ticked", find_reminders(("Notes", CONTAINS, {"String": "[td:"}), ("Notes", N
 sv("LinkedText", text("|", var("Open", prop="Notes"), "\n", var("Ticked", prop="Notes"), "|"), "Text")
 
 # --- Which linked tasks are still open in Todoist ---
-sv("ActiveText", text("|"), "Text")
+sv("ActiveText", text("|\n"), "Text")
 gl = b.If(var("LinkedText"), CONTAINS, "[td:")
 m = match(TAG_RE, var("LinkedText")); a.append(m)
 g = b.Repeat(out(m, "Matches"))
 gr = group(var("Repeat Item")); a.append(gr)
 a.append(addvar("LinkedIDs", out(gr, "Text")))
 b.EndRepeat(g)
+boxed("IDsBox", var("LinkedIDs"))
+gx = b.If(var("IDsBox"), NOT_CONTAINS, "||")
 sv("IDsCSV", combine(var("LinkedIDs"), "Custom", ","), "Combined Text")
 fetch("Status", tok(API + "tasks?ids=", var("IDsCSV"), "&limit=200"))
 collect_ids("Status", "ActiveText")
+b.Else(gx); b.EndIf(gx)
 b.Else(gl); b.EndIf(gl)
 
 # --- B: new in Todoist -> Apple ---
@@ -123,11 +126,11 @@ gL = in_todoist_list()
 read_rid()
 gi = b.If(var("RIDBox"), NOT_CONTAINS, "||")
 sv("Tick", text("no"), "Text")
-g1 = b.If(var("ActiveText"), NOT_CONTAINS, tok(var("RID")))          # completed or deleted in Todoist
+g1 = b.If(var("ActiveText"), NOT_CONTAINS, tok("\n", var("RID"), "\n"))          # completed or deleted in Todoist
 sv("Tick", text("yes"), "Text")
 b.Else(g1); b.EndIf(g1)
-g2 = b.If(var("RecurringText"), CONTAINS, tok(var("RID")))           # repeating task that has moved on
-g3 = b.If(var("TodayIDText"), NOT_CONTAINS, tok(var("RID")))
+g2 = b.If(var("RecurringText"), CONTAINS, tok("\n", var("RID"), "\n"))           # repeating task that has moved on
+g3 = b.If(var("TodayIDText"), NOT_CONTAINS, tok("\n", var("RID"), "\n"))
 sv("Tick", text("yes"), "Text")
 b.Else(g3); b.EndIf(g3)
 b.Else(g2); b.EndIf(g2)
@@ -144,10 +147,10 @@ g = b.Repeat(var("Ticked"))
 gL = in_todoist_list()
 read_rid()
 gi = b.If(var("RIDBox"), NOT_CONTAINS, "||")
-g1 = b.If(var("ActiveText"), CONTAINS, tok(var("RID")))              # still open in Todoist
+g1 = b.If(var("ActiveText"), CONTAINS, tok("\n", var("RID"), "\n"))              # still open in Todoist
 sv("Skip", text("no"), "Text")
-g2 = b.If(var("RecurringText"), CONTAINS, tok(var("RID")))           # repeating task already moved on:
-g3 = b.If(var("TodayIDText"), NOT_CONTAINS, tok(var("RID")))         # don't close the next occurrence
+g2 = b.If(var("RecurringText"), CONTAINS, tok("\n", var("RID"), "\n"))           # repeating task already moved on:
+g3 = b.If(var("TodayIDText"), NOT_CONTAINS, tok("\n", var("RID"), "\n"))         # don't close the next occurrence
 sv("Skip", text("yes"), "Text")
 b.Else(g3); b.EndIf(g3)
 b.Else(g2); b.EndIf(g2)
@@ -156,7 +159,7 @@ add_done()
 b.Else(g4)
 u = url(tok(API + "tasks/", var("RID"), "/close"), method="POST", auth=AUTH); a.append(u)
 boxed("CloseBox", out(u, "Contents of URL"))
-g5 = b.If(var("CloseBox"), NOT_CONTAINS, "error")                    # success = empty reply
+g5 = b.If(var("CloseBox"), CONTAINS, "||")                           # success = empty reply
 add_done()
 b.Else(g5); b.EndIf(g5)                                              # failed: retried next run
 b.EndIf(g4)
