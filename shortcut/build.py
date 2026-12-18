@@ -120,6 +120,15 @@ a.append(add_reminder(tok(out(c, "Dictionary Value")), tok("[td:", var("TID"), "
 b.Else(gi); b.EndIf(gi)
 b.EndRepeat(g)
 
+# --- B2: Apple sometimes files a new reminder in the default list; move synced ones back ---
+f = find_reminders(("Notes", CONTAINS, {"String": "[td:"}), ("Is Completed", IS, {"Bool": False})); a.append(f)
+g = b.Repeat(out(f, "Reminders"))
+boxed("ListBox", var("Repeat Item", prop="List"))
+gi = b.If(var("ListBox"), NOT_CONTAINS, "|" + LIST + "|")
+a.append(set_list(var("Repeat Item"), LIST))
+b.Else(gi); b.EndIf(gi)
+b.EndRepeat(g)
+
 # --- C: done in Todoist -> tick off in Apple ---
 g = b.Repeat(var("Open"))
 gL = in_todoist_list()

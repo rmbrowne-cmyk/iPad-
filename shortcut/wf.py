@@ -186,3 +186,8 @@ def workflow(actions, questions=None):
         "WFQuickActionSurfaces": [],
         "WFWorkflowHasShortcutInputVariables": False,
     }, fmt=plistlib.FMT_XML)
+
+
+def set_list(reminder_var, list_name):
+    return act("setters.reminders", WFInput=att(reminder_var), WFContentItemPropertyName="List",
+               WFReminderContentItemList=list_name)
