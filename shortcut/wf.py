@@ -172,14 +172,14 @@ class Block:
         self.a.append(act("repeat.each", GroupingIdentifier=g, WFControlFlowMode=2))
 
 
-def workflow(actions):
+def workflow(actions, questions=None):
     return plistlib.dumps({
         "WFWorkflowActions": actions,
         "WFWorkflowClientVersion": "2607.0.2",
         "WFWorkflowMinimumClientVersion": 900,
         "WFWorkflowMinimumClientVersionString": "900",
         "WFWorkflowIcon": {"WFWorkflowIconStartColor": 463140863, "WFWorkflowIconGlyphNumber": 59511},
-        "WFWorkflowImportQuestions": [],
+        "WFWorkflowImportQuestions": questions or [],
         "WFWorkflowInputContentItemClasses": [],
         "WFWorkflowOutputContentItemClasses": [],
         "WFWorkflowTypes": [],
