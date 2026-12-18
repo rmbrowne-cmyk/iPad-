@@ -26,7 +26,8 @@ sv("Tok", text(""), "Text")  # import question target (index 0)
 sv("Hay", text("a\n6Jf8VQX\n[td:6Jf8VQX]"), "Text")
 sv("Needle", text("6Jf8VQX"), "Text")
 sv("Miss", text("ZZZ999"), "Text")
-sv("Empty", text(""), "Text")
+e = text('{"a":1}'); a.append(e)
+sv("Empty", getkey(out(e, "Text"), "zzz"), "Dictionary Value")
 
 check("varContains", var("Hay"), CONTAINS, tok("[td:", var("Needle"), "]"))   # expect Y
 check("varContainsMiss", var("Hay"), CONTAINS, tok(var("Miss")))             # expect N
@@ -66,5 +67,5 @@ a.append(stop())
 a.append(output("AFTER-STOP-SHOULD-NOT-SHOW"))
 
 q = [{"ActionIndex": 0, "Category": "Parameter", "DefaultValue": "", "ParameterKey": "WFTextActionText",
-      "Text": "Probe: type the word hello"}]
+      "Text": "Probe 4: type the word hello"}]
 sys.stdout.buffer.write(workflow(a, q))
