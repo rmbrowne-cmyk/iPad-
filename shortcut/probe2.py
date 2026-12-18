@@ -40,9 +40,9 @@ check("varPattern", out(m, "Matches"), HAS_VALUE)                           # ex
 sv("CSV", combine(var("Hay"), "Custom", ","), "Combined Text")
 R.extend([" csv=", var("CSV")])
 
-d = act("detect.dictionary", WFInput=tok('{"next_cursor":null,"results":[]}'))
+d = text('{"next_cursor":null,"results":[]}')
 a.append(d)
-k = getkey(out(d, "Dictionary"), "next_cursor"); a.append(k)
+k = getkey(out(d, "Text"), "next_cursor"); a.append(k)
 check("nullHasValue", out(k, "Dictionary Value"), HAS_VALUE)                # expect N
 
 # Find Reminders with "does not contain" + a List filter check via property
